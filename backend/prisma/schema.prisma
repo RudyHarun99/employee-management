@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  firstName String   @db.VarChar(20)
+  lastName  String   @db.VarChar(20)
+  email     String   @db.VarChar(50) @unique
+  birthDate DateTime
+  gender    Gender
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("admin")
+}
+
+model Employee {
+  id          Int      @id @default(autoincrement())
+  firstName   String   @db.VarChar(20)
+  lastName    String?  @db.VarChar(20)
+  email       String   @unique
+  phoneNumber String   @db.VarChar(20)
+  address     String
+  gender      Gender
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+  Leave       Leave[]
+
+  @@map("employees")
+}
+
+model Leave {
+  id             Int      @id @default(autoincrement())
+  reason         String
+  startDate      DateTime
+  endDate        DateTime
+  employeeId     Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  employee       Employee @relation(fields: [employeeId], references: [id])
+
+  @@map("leaves")
+  @@index([employeeId], map: "Leave_employeeId_fkey")
+}
+
+enum Gender {
+  Male
+  Female
+}
